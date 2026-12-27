@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deutsch AI</title>
+<style>
+body{font-family:system-ui;margin:0;background:#111;color:#eee}
+#chat{max-width:700px;margin:auto;padding:16px;padding-bottom:90px}
+.msg{margin:10px 0;padding:12px;border-radius:14px;white-space:pre-wrap;line-height:1.5}
+.me{background:#2563eb;margin-left:15%}
+.ai{background:#262626;margin-right:15%}
+form{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:12px;background:#111}
+input{flex:1;padding:14px;border-radius:12px;border:1px solid #444;background:#1c1c1c;color:#eee;font-size:16px}
+button{padding:14px 18px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:16px}
+</style>
+</head>
+<body>
+<div id="chat"><div class="msg ai">Hallo! Ich bin dein Deutsch-Lehrer. Schreib mir auf Deutsch oder Englisch.</div></div>
+<form id="form"><input id="input" placeholder="Type here..." autocomplete="off"><button>Send</button></form>
+<script>
+const chat=document.getElementById('chat');
+const input=document.getElementById('input');
+function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
+document.getElementById('form').onsubmit=async(e)=>{
+e.preventDefault();
+const text=input.value.trim(); if(!text)return;
+input.value=''; add(text,'me');
+const wait=add('...','ai');
+try{
+const r=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+const data=await r.json();
+wait.textContent=data.reply||data.error||'No reply';
+}catch(err){wait.textContent='Error: '+err.message;}
+};
+</script>
+</body>
+</html>
