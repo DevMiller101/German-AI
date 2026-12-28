@@ -33,7 +33,7 @@ button{padding:14px 18px;border:0;border-radius:12px;background:#2563eb;color:#f
     });
     const wait = add('...', 'ai');
     try {
-        const r = await fetch('/.netlify/functions/chat', {
+        const r = await fetch('/api/chat', {
             method: 'POST', headers: {
                 'Content-Type': 'application/json'
             }, body: JSON.stringify({
