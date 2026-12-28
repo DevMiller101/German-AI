@@ -20,20 +20,35 @@ button{padding:14px 18px;border:0;border-radius:12px;background:#2563eb;color:#f
 <div id="chat"><div class="msg ai">Hallo! Ich bin dein Deutsch-Lehrer. Schreib mir auf Deutsch oder Englisch.</div></div>
 <form id="form"><input id="input" placeholder="Type here..." autocomplete="off"><button>Send</button></form>
 <script>
-const chat=document.getElementById('chat');
-const input=document.getElementById('input');
-function add(text,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
-document.getElementById('form').onsubmit=async(e)=>{
-e.preventDefault();
-const text=input.value.trim(); if(!text)return;
-input.value=''; add(text,'me');
-const wait=add('...','ai');
-try{
-const r=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
-const data=await r.json();
-wait.textContent=data.reply||data.error||'No reply';
-}catch(err){wait.textContent='Error: '+err.message;}
-};
+    const chat=document.getElementById('chat');
+    const input=document.getElementById('input');
+    const history=[];
+    function add(text,cls){const d = document.createElement('div'); d.className = 'msg '+cls; d.textContent = text; chat.appendChild(d); window.scrollTo(0, document.body.scrollHeight); return d; }
+    document.getElementById('form').onsubmit=async(e)=>{
+    e.preventDefault();
+    const text = input.value.trim(); if (!text)return;
+    input.value = ''; add(text, 'me');
+    history.push({
+        role: 'user', content: text
+    });
+    const wait = add('...', 'ai');
+    try {
+        const r = await fetch('/.netlify/functions/chat', {
+            method: 'POST', headers: {
+                'Content-Type': 'application/json'
+            }, body: JSON.stringify({
+                    messages: history
+                })});
+        const data = await r.json();
+        const reply = data.reply || data.error || 'No reply';
+        wait.textContent = reply;
+        history.push({
+            role: 'assistant', content: reply
+        });
+    }catch(err) {
+        wait.textContent = 'Error: '+err.message;
+    }
+    };
 </script>
 </body>
 </html>
