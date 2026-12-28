@@ -1,4 +1,4 @@
-export default async (req) => {
+export async function POST(req) => {
   try {
     const { messages } = await req.json();
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
